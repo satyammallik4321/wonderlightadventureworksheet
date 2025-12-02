@@ -1,0 +1,85 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 262 40% 55%;
+    --primary-foreground: 262 85% 96%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 174 100% 29%;
+    --accent-foreground: 174 85% 96%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 262 40% 55%;
+    --chart-1: 262 40% 55%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    --radius: 0.5rem;
+  }
+ 
+  .dark {
+    --background: 200 15% 18%;
+    --foreground: 210 40% 98%;
+    --card: 200 15% 22%;
+    --card-foreground: 210 40% 98%;
+    --popover: 200 15% 18%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 262 40% 55%;
+    --primary-foreground: 262 85% 96%;
+    --secondary: 200 15% 30%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 200 15% 30%;
+    --muted-foreground: 200 10% 60%;
+    --accent: 174 100% 29%;
+    --accent-foreground: 174 85% 96%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 200 15% 35%;
+    --input: 200 15% 30%;
+    --ring: 262 40% 55%;
+    --chart-1: 262 40% 55%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    
+    --sidebar-background: 200 15% 12%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 262 40% 55%;
+    --sidebar-primary-foreground: 262 85% 96%;
+    --sidebar-accent: 200 15% 22%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 200 15% 25%;
+    --sidebar-ring: 262 40% 55%;
+  }
+}
+ 
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-body;
+  }
+}
+
+@layer utilities {
+  .glass-morphism {
+    @apply bg-card/50 backdrop-blur-xl border border-white/10 shadow-lg;
+  }
+}

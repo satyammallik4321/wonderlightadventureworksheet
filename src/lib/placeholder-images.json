@@ -1,0 +1,10 @@
+{
+  "placeholderImages": [
+    {
+      "id": "user-avatar-1",
+      "description": "Placeholder for user avatar",
+      "imageUrl": "https://img.sanishtech.com/u/df553b62bca4daddda3b0571ba4c130f.png",
+      "imageHint": "person portrait"
+    }
+  ]
+}

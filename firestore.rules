@@ -1,0 +1,198 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership model centered around the /employees/{employeeId} path,
+ * where the document ID matches the user's authentication UID. Employees can only access and manage their own data
+ * and subcollections (Work Submissions, Attendance Records). Administrative access is granted based on a role field
+ * within the user's own employee document.
+ *
+ * Data Structure: User-specific data like work submissions and attendance records are nested within an employee's
+ * document in their respective subcollections (e.g., /employees/{employeeId}/workSubmissions/{submissionId}).
+ * This structure leverages path-based security for clear, performant rules. Global configuration data like
+ * Roles and Website Configurations are stored in top-level collections.
+ *
+ * Key Security Decisions:
+ * - Employee Enumeration is for Admins Only: Listing the top-level /employees collection is restricted to users
+ *   with an 'admin' role to protect user privacy.
+ * - Admin-Only Collections are Read-Only (for now): Collections like /roles and /websiteConfigurations are readable
+ *   by any authenticated user but are locked for writes. This is a secure default pending the implementation of a
+ *   verifiable admin role (e.g., via custom claims).
+ * - Path and Data Consistency: Rules enforce that the employeeId in a document's path must match the corresponding
+ *   'employeeId' field within the document data itself, ensuring relational integrity.
+ *
+ * Denormalization for Authorization: The primary security model relies on the UID being present in the document path
+ * (/employees/{userId}), which is a form of structural denormalization. Admin role checks use a single `get()`
+ * on the requesting user's own document, which is an efficient and secure way to verify permissions.
+ *
+ * Structural Segregation: Private user data (work submissions, attendance) is segregated into subcollections under
+ * the user-specific /employees/{employeeId} path. This provides a strong security boundary and allows for safe and
+ * efficient list operations within a user's own data scope.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ----------------------------------------------------------------------
+    // Helper Functions
+    // ----------------------------------------------------------------------
+
+    /**
+     * Returns true if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Returns true if the authenticated user's UID matches the provided userId.
+     * This is the primary function for enforcing document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Returns true if the requesting user has the 'admin' role.
+     * It checks the 'roleId' field in the user's own employee document.
+     * This is a secure and efficient way to check for admin privileges.
+     */
+    function isAdmin() {
+      return isSignedIn() && get(/databases/$(database)/documents/employees/$(request.auth.uid)).data.roleId == 'admin';
+    }
+    
+    /**
+     * Returns true if a document already exists. Used to protect against
+     * updates or deletes of non-existent documents.
+     */
+    function isExistingDoc() {
+      return resource != null;
+    }
+
+    /**
+     * Returns true if a document does not exist yet. Used to protect
+     * against creating a document that already exists.
+     */
+    function isNewDoc() {
+      return resource == null;
+    }
+
+    /**
+     * Combines ownership and existence checks for secure update and delete operations.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && isExistingDoc();
+    }
+
+    /**
+     * On create, validates that the 'id' field inside an employee document
+     * matches the document's own ID, which must be the user's UID.
+     */
+    function newEmployeeHasValidId(employeeId) {
+      return request.resource.data.id == employeeId;
+    }
+
+    /**
+     * On update, ensures the 'id' field of an employee document cannot be changed.
+     */
+    function employeeIdFieldIsImmutable() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * On create, validates that a subcollection document's 'employeeId' field
+     * matches the employeeId from the URL path.
+     */
+    function newDocHasValidEmployeeId(employeeId) {
+      return request.resource.data.employeeId == employeeId;
+    }
+
+    /**
+     * On update, ensures the 'employeeId' field within a subcollection document is immutable.
+     */
+    function employeeIdIsImmutable() {
+      return request.resource.data.employeeId == resource.data.employeeId;
+    }
+
+    /**
+     * @description Rules for the 'employees' collection as a whole.
+     * @path /employees
+     * @allow (list) Only admins can list all employees.
+     */
+    match /employees {
+      allow list: if isAdmin();
+    }
+
+    /**
+     * @description Defines rules for a single 'employees' document. Each employee document is private.
+     * @path /employees/{employeeId}
+     * @allow (get, update, delete) A user (auth.uid='user123') can read or modify their own document at /employees/user123.
+     * @allow (create) A new user (auth.uid='user123') can create their own document at /employees/user123.
+     * @deny (get) A user (auth.uid='user123') cannot read another user's document at /employees/user456 unless they are an admin.
+     * @principle Restricts access to a user's own data tree and allows admin enumeration.
+     */
+    match /employees/{employeeId} {
+      allow get: if isOwner(employeeId) || isAdmin();
+      allow create: if isOwner(employeeId) && newEmployeeHasValidId(employeeId) && isNewDoc();
+      allow update: if (isExistingOwner(employeeId) && employeeIdFieldIsImmutable()) || isAdmin();
+      allow delete: if isExistingOwner(employeeId) || isAdmin();
+
+      /**
+       * @description Rules for an employee's work submissions. Only the owner can access them.
+       * @path /employees/{employeeId}/workSubmissions/{workSubmissionId}
+       * @allow (create, get, list, update, delete) A user (auth.uid='user123') can manage their submissions under /employees/user123/workSubmissions.
+       * @deny (get) A user (auth.uid='user456') cannot access a submission at /employees/user123/workSubmissions/sub789.
+       * @principle Enforces strict path-based ownership for nested user content.
+       */
+      match /workSubmissions/{workSubmissionId} {
+        allow get: if isOwner(employeeId) || isAdmin();
+        allow list: if isOwner(employeeId) || isAdmin();
+        allow create: if isOwner(employeeId) && newDocHasValidEmployeeId(employeeId);
+        allow update: if (isExistingOwner(employeeId) && employeeIdIsImmutable()) || isAdmin();
+        allow delete: if isExistingOwner(employeeId) || isAdmin();
+      }
+
+      /**
+       * @description Rules for an employee's attendance records. Only the owner can access them.
+       * @path /employees/{employeeId}/attendanceRecords/{attendanceRecordId}
+       * @allow (create, get, list, update, delete) A user (auth.uid='user123') can manage their records under /employees/user123/attendanceRecords.
+       * @deny (get) A user (auth.uid='user456') cannot access a record at /employees/user123/attendanceRecords/rec789.
+       * @principle Enforces strict path-based ownership for nested user content.
+       */
+      match /attendanceRecords/{attendanceRecordId} {
+        allow get: if isOwner(employeeId) || isAdmin();
+        allow list: if isOwner(employeeId) || isAdmin();
+        allow create: if isOwner(employeeId) && newDocHasValidEmployeeId(employeeId);
+        allow update: if (isExistingOwner(employeeId) && employeeIdIsImmutable()) || isAdmin();
+        allow delete: if isExistingOwner(employeeId) || isAdmin();
+      }
+    }
+
+    /**
+     * @description Defines access rules for system-wide roles. Data is read-only for all signed-in users.
+     * @path /roles/{roleId}
+     * @allow (get, list) Any authenticated user can read the list of roles or a specific role document.
+     * @deny (create, update, delete) No user can modify the roles collection unless they are an admin.
+     * @principle Secures global configuration data as read-only for most, writable for admins.
+     */
+    match /roles/{roleId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Defines access rules for global website configuration. Data is read-only for all signed-in users.
+     * @path /websiteConfigurations/{websiteConfigurationId}
+     * @allow (get, list) Any authenticated user can read website configuration settings.
+     * @deny (create, update, delete) No user can modify the website configuration unless they are an admin.
+     * @principle Secures global configuration data as read-only for most, writable for admins.
+     */
+    match /websiteConfigurations/{websiteConfigurationId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,369 @@
+{
+  "entities": {
+    "Employee": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Employee",
+      "type": "object",
+      "description": "Represents an employee within the NexusSphere Pro system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Employee entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the employee."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the employee."
+        },
+        "position": {
+          "type": "string",
+          "description": "The job title or position of the employee."
+        },
+        "department": {
+          "type": "string",
+          "description": "The department the employee belongs to."
+        },
+        "joinDate": {
+          "type": "string",
+          "description": "The date the employee joined the company.",
+          "format": "date-time"
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the employee.",
+          "format": "email"
+        },
+        "profilePicture": {
+          "type": "string",
+          "description": "URL of employee's profile picture",
+          "format": "uri"
+        },
+        "roleId": {
+          "type": "string",
+          "description": "Reference to Role. (Relationship: Role 1:N Employee)"
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "position",
+        "department",
+        "joinDate",
+        "email",
+        "roleId"
+      ]
+    },
+    "Role": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Role",
+      "type": "object",
+      "description": "Represents a role within the company with associated permissions.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Role entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the role (e.g., Administrator, Manager, Employee)."
+        },
+        "permissions": {
+          "type": "array",
+          "description": "List of permissions associated with this role.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "permissions"
+      ]
+    },
+    "WorkSubmission": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WorkSubmission",
+      "type": "object",
+      "description": "Represents an employee's work submission for a given day.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the WorkSubmission entity."
+        },
+        "employeeId": {
+          "type": "string",
+          "description": "Reference to Employee. (Relationship: Employee 1:N WorkSubmission)"
+        },
+        "submissionDate": {
+          "type": "string",
+          "description": "The date the work was submitted.",
+          "format": "date-time"
+        },
+        "taskCategory": {
+          "type": "string",
+          "description": "The category of tasks that are completed."
+        },
+        "details": {
+          "type": "string",
+          "description": "Detailed description of the work completed."
+        },
+        "attachments": {
+          "type": "array",
+          "description": "Links or references to any attached files.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "employeeId",
+        "submissionDate",
+        "taskCategory",
+        "details"
+      ]
+    },
+    "AttendanceRecord": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AttendanceRecord",
+      "type": "object",
+      "description": "Represents an employee's attendance record for a specific day.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AttendanceRecord entity."
+        },
+        "employeeId": {
+          "type": "string",
+          "description": "Reference to Employee. (Relationship: Employee 1:N AttendanceRecord)"
+        },
+        "date": {
+          "type": "string",
+          "description": "The date of the attendance record.",
+          "format": "date-time"
+        },
+        "clockInTime": {
+          "type": "string",
+          "description": "The time the employee clocked in.",
+          "format": "date-time"
+        },
+        "clockOutTime": {
+          "type": "string",
+          "description": "The time the employee clocked out.",
+          "format": "date-time"
+        },
+        "breakStartTime": {
+          "type": "string",
+          "description": "The time the employee started their break.",
+          "format": "date-time"
+        },
+        "breakEndTime": {
+          "type": "string",
+          "description": "The time the employee ended their break.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "employeeId",
+        "date",
+        "clockInTime"
+      ]
+    },
+    "WebsiteConfiguration": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WebsiteConfiguration",
+      "type": "object",
+      "description": "Stores website configuration settings.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the WebsiteConfiguration entity."
+        },
+        "primaryColor": {
+          "type": "string",
+          "description": "The primary color of the website (e.g., navy blue)."
+        },
+        "backgroundColor": {
+          "type": "string",
+          "description": "The background color of the website (e.g., slate gray)."
+        },
+        "accentColor": {
+          "type": "string",
+          "description": "The accent color used for interactive elements (e.g., electric purple)."
+        },
+        "animationSpeed": {
+          "type": "string",
+          "description": "The animation speed setting (e.g., slow, normal, fast)."
+        },
+        "animationType": {
+          "type": "string",
+          "description": "The type of animation used on the website (e.g., parallax, fade, slide)."
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "DhbsChatbotInteraction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DhbsChatbotInteraction",
+      "type": "object",
+      "description": "Represents a single interaction with the DHBS chatbot.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the chat interaction."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user interacting with the chatbot."
+        },
+        "query": {
+          "type": "string",
+          "description": "The user's query."
+        },
+        "response": {
+          "type": "string",
+          "description": "The chatbot's response."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The time of the interaction."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "query",
+        "response",
+        "timestamp"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "google.com"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "employees/{employeeId}",
+        "definition": {
+          "entityName": "Employee",
+          "schema": {
+            "$ref": "#/backend/entities/Employee"
+          },
+          "description": "Stores employee data. Includes denormalized role information for authorization independence.",
+          "params": [
+            {
+              "name": "employeeId",
+              "description": "The unique identifier for the employee."
+            }
+          ]
+        }
+      },
+      {
+        "path": "roles/{roleId}",
+        "definition": {
+          "entityName": "Role",
+          "schema": {
+            "$ref": "#/backend/entities/Role"
+          },
+          "description": "Stores role definitions.",
+          "params": [
+            {
+              "name": "roleId",
+              "description": "The unique identifier for the role."
+            }
+          ]
+        }
+      },
+      {
+        "path": "employees/{employeeId}/workSubmissions/{workSubmissionId}",
+        "definition": {
+          "entityName": "WorkSubmission",
+          "schema": {
+            "$ref": "#/backend/entities/WorkSubmission"
+          },
+          "description": "Stores work submissions for each employee. The employeeId parameter enforces ownership.",
+          "params": [
+            {
+              "name": "employeeId",
+              "description": "The unique identifier for the employee."
+            },
+            {
+              "name": "workSubmissionId",
+              "description": "The unique identifier for the work submission."
+            }
+          ]
+        }
+      },
+      {
+        "path": "employees/{employeeId}/attendanceRecords/{attendanceRecordId}",
+        "definition": {
+          "entityName": "AttendanceRecord",
+          "schema": {
+            "$ref": "#/backend/entities/AttendanceRecord"
+          },
+          "description": "Stores attendance records for each employee. The employeeId parameter enforces ownership.",
+          "params": [
+            {
+              "name": "employeeId",
+              "description": "The unique identifier for the employee."
+            },
+            {
+              "name": "attendanceRecordId",
+              "description": "The unique identifier for the attendance record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "websiteConfigurations/{websiteConfigurationId}",
+        "definition": {
+          "entityName": "WebsiteConfiguration",
+          "schema": {
+            "$ref": "#/backend/entities/WebsiteConfiguration"
+          },
+          "description": "Stores website configuration settings. Access should be restricted to administrators.",
+          "params": [
+            {
+              "name": "websiteConfigurationId",
+              "description": "The unique identifier for the website configuration."
+            }
+          ]
+        }
+      },
+      {
+        "path": "dhbsChatHistory/{userId}/{interactionId}",
+        "definition": {
+          "entityName": "DhbsChatbotInteraction",
+          "schema": {
+            "$ref": "#/backend/entities/DhbsChatbotInteraction"
+          },
+          "description": "Stores the chat history for each user with the DHBS chatbot.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "interactionId",
+              "description": "The unique identifier for the chat interaction."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support the NexusSphere Pro application, prioritizing authorization independence, clarity, and scalability. It leverages path-based ownership for user-specific data and membership maps for collaborative entities. The structure avoids hierarchical authorization dependencies by denormalizing authorization data where necessary.\n\nThe `employees/{employeeId}` collection stores employee data.  Authorization is based on checking if the request is authenticated. Roles are managed via a separate `roles/{roleId}` collection, enabling efficient role-based access control.\n\nThe `employees/{employeeId}/workSubmissions/{workSubmissionId}` and `employees/{employeeId}/attendanceRecords/{attendanceRecordId}` collections follow the path-based ownership model, ensuring that only the employee (or an administrator) can access their work submissions and attendance records.\n\nThe `websiteConfigurations/{websiteConfigurationId}` collection stores global website configuration data.  This data can be secured to be read-only for regular users, with write access restricted to administrative roles.\n\nThis structure facilitates secure `list` operations by segregating data with different access requirements into separate collections. Path-based ownership ensures that listing work submissions or attendance records for a specific employee is efficient and secure. The absence of `get()` calls in security rules, thanks to denormalization, ensures atomicity and simplifies debugging."
+  }
+}
